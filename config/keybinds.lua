@@ -66,9 +66,10 @@ hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_S
 -- Screen brightness (scripts/brightness picks the backlight of the screen in use)
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness 5%-"), { locked = true, repeating = true })
--- Keyboard backlight (Asus: asus::kbd_backlight; ThinkPad: tpacpi::kbd_backlight)
-hl.bind("XF86KbdBrightnessUp",   hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness kbd 1+"), { locked = true, repeating = true })
-hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness kbd 1-"), { locked = true, repeating = true })
+-- Keyboard backlight (raw keycodes for KEY_KBDILLUMUP/DOWN; the XF86KbdBrightness names
+-- never matched on the G16)
+hl.bind("code:238", hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness kbd 1+"), { locked = true, repeating = true })
+hl.bind("code:237", hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness kbd 1-"), { locked = true, repeating = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
