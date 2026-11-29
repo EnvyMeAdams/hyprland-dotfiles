@@ -8,6 +8,8 @@ Quickshell dynamic island from
 install.sh                sets everything up (see Install)
 hyprland.lua              entry point, loads config/ in order
 config/                   one file per topic (monitors, keybinds, autostart…)
+config/examples/          screen layouts to copy into local/
+local/                    this machine's screens and workspaces (not in git)
 xdg-portal-hyprland       starts the desktop portals without systemd
 scripts/
   wallpaper-colors        terminal colours from the current wallpaper
@@ -29,8 +31,9 @@ or, from a clone, `~/.config/hypr/install.sh`. It:
 - clones this repo to `~/.config/hypr` (or updates it)
 - links kitty, Ghostty, fastfetch, `~/.bashrc` and `~/.bash_profile` into it,
   moving anything it replaces to `<name>.old`
-- adds the liquid glass Thunar theme (`gtk/thunar-glass.css`, Thunar only) and
-  makes Thunar the default for folders (SUPER+E opens it)
+- adds the liquid glass theme for the file manager (`gtk/nemo-glass.css` or
+  `gtk/thunar-glass.css`, scoped to that app) and makes it the default for
+  folders. SUPER+E opens Nemo if it's installed, otherwise Thunar
 - clones and installs the Quickshell island
   ([quickshell-dotfiles](https://github.com/EnvyMeAdams/quickshell-dotfiles));
   skip with `--no-island`
@@ -40,8 +43,17 @@ or, from a clone, `~/.config/hypr/install.sh`. It:
 It installs no packages and is safe to run again. Put your own pictures in
 `~/.config/fastfetch/logos/`; they aren't in the repo.
 
-`config/monitors.lua` is this machine's layout; Quickshell's Display settings
-rewrite it, so adjust it on a new machine.
+## Each machine's own screens
+
+Screens and workspaces belong to one machine, so they live **outside** the repo,
+in `~/.config/hypr/local/` (ignored by git):
+
+- `local/monitors.lua`: this machine's screens (`hl.monitor(...)` lines)
+- `local/workspaces.lua`: which workspaces go on which screen
+
+Without them, every screen uses its best mode side by side and Hyprland starts
+on workspace 1. Examples to copy: `config/examples/` (a four-screen desk and a
+laptop). Pulling an update never touches `local/`.
 
 ## Terminal colours
 
