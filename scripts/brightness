@@ -1,0 +1,26 @@
+#!/bin/sh
+# brightness <change>   e.g.  brightness 5%+   brightness 5%-
+#
+# Changes the backlight of the screen you're actually looking at.
+# Laptops with two GPUs often have two backlights (intel_backlight and
+# nvidia_0, say), and brightnessctl on its own may pick the one that isn't
+# wired to the panel. This finds the built-in screen that's connected,
+# looks up which GPU drives it, and uses that GPU's backlight.
+
+[ -n "$1" ] || { echo "usage: brightness <change>   (e.g. 5%+ or 5%-)" >&2; exit 1; }
+
+pick() {
+	for c in /sys/class/drm/card*-eDP-* /sys/class/drm/card*-LVDS-*; do
+		[ "$(cat "$c/status" 2>/dev/null)" = connected ] || continue
+		gpu=$(readlink -f "$c/../device") || continue
+		for b in /sys/class/backlight/*; do
+			case "$(readlink -f "$b/device")/" in
+				"$gpu"/*) basename "$b"; return ;;
+			esac
+		done
+	done
+	# No match (or no built-in screen): let brightnessctl choose.
+}
+
+dev=$(pick)
+exec brightnessctl -q ${dev:+-d "$dev"} -e4 -n2 set "$1"
