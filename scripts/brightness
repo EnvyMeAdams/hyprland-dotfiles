@@ -1,5 +1,6 @@
 #!/bin/sh
-# brightness <change>   e.g.  brightness 5%+   brightness 5%-
+# brightness <change>        screen, e.g.  brightness 5%+   brightness 5%-
+# brightness kbd <change>    keyboard light, e.g.  brightness kbd 1+
 #
 # Changes the backlight of the screen you're actually looking at.
 # Laptops with two GPUs often have two backlights (intel_backlight and
@@ -7,7 +8,16 @@
 # wired to the panel. This finds the built-in screen that's connected,
 # looks up which GPU drives it, and uses that GPU's backlight.
 
-[ -n "$1" ] || { echo "usage: brightness <change>   (e.g. 5%+ or 5%-)" >&2; exit 1; }
+[ -n "$1" ] || { echo "usage: brightness [kbd] <change>   (e.g. 5%+ or kbd 1+)" >&2; exit 1; }
+
+# Keyboard light: the first */kbd_backlight LED (asus::, tpacpi::, dell::...).
+if [ "$1" = kbd ]; then
+	[ -n "$2" ] || { echo "usage: brightness kbd <change>   (e.g. 1+ or 1-)" >&2; exit 1; }
+	for l in /sys/class/leds/*::kbd_backlight; do
+		[ -e "$l" ] && exec brightnessctl -q -d "$(basename "$l")" set "$2"
+	done
+	echo "brightness: no keyboard light found" >&2; exit 1
+fi
 
 pick() {
 	for c in /sys/class/drm/card*-eDP-* /sys/class/drm/card*-LVDS-*; do
