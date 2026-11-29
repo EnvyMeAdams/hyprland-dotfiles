@@ -67,21 +67,35 @@ link shell/bash_profile     "$HOME/.bash_profile"
 mkdir -p "$CONF/fastfetch/logos"
 chmod +x "$HYPR/xdg-portal-hyprland" "$HYPR/scripts/"* 2>/dev/null || true
 
-# ── 3. Thunar: liquid glass (gtk/thunar-glass.css, Thunar only) ──
-# mango-dotfiles installs the same file; whichever got there first is kept
+# ── 3. file manager: liquid glass (gtk/<app>-glass.css, scoped to that app) ──
+# Nemo or Thunar, whichever is installed (Nemo first). mango-dotfiles installs
+# the same files; whichever got there first is kept.
 gtkdir="$CONF/gtk-3.0"
 mkdir -p "$gtkdir"
-if [ ! -e "$gtkdir/thunar-glass.css" ]; then
-	ln -s "$HYPR/gtk/thunar-glass.css" "$gtkdir/thunar-glass.css"
-	note "link .config/gtk-3.0/thunar-glass.css"
-fi
-if ! grep -qs 'thunar-glass.css' "$gtkdir/gtk.css"; then
-	{ printf '@import url("thunar-glass.css");\n'; cat "$gtkdir/gtk.css" 2>/dev/null || true; } > "$gtkdir/gtk.css.new"
-	mv "$gtkdir/gtk.css.new" "$gtkdir/gtk.css"
-	note "Thunar glass theme added to .config/gtk-3.0/gtk.css"
-fi
-if command -v xdg-mime >/dev/null && command -v thunar >/dev/null; then
-	xdg-mime default thunar.desktop inode/directory && note "Thunar is the default for folders"
+for fm in nemo thunar; do
+	command -v "$fm" >/dev/null 2>&1 || continue
+	css="$fm-glass.css"
+	if [ ! -e "$gtkdir/$css" ]; then
+		ln -s "$HYPR/gtk/$css" "$gtkdir/$css"
+		note "link .config/gtk-3.0/$css"
+	fi
+	if ! grep -qs "$css" "$gtkdir/gtk.css"; then
+		{ printf '@import url("%s");\n' "$css"; cat "$gtkdir/gtk.css" 2>/dev/null || true; } > "$gtkdir/gtk.css.new"
+		mv "$gtkdir/gtk.css.new" "$gtkdir/gtk.css"
+		note "Glass theme for $fm added to .config/gtk-3.0/gtk.css"
+	fi
+done
+for fm in nemo thunar; do
+	if command -v "$fm" >/dev/null 2>&1 && command -v xdg-mime >/dev/null; then
+		xdg-mime default "$fm.desktop" inode/directory && note "$fm is the default for folders"
+		break
+	fi
+done
+
+# ── 3b. this machine's own screens (local/, never committed) ──
+mkdir -p "$HYPR/local"
+if [ ! -e "$HYPR/local/monitors.lua" ]; then
+	note "No local/monitors.lua yet: every screen uses its best mode. Examples: config/examples/"
 fi
 
 # ── 4. the Quickshell island ──
@@ -111,7 +125,7 @@ need() {   # need <command> <package>
 need Hyprland gui-wm/hyprland
 need quickshell gui-apps/quickshell
 need kitty x11-terms/kitty
-need thunar xfce-base/thunar
+command -v nemo >/dev/null 2>&1 || command -v thunar >/dev/null 2>&1 || missing="$missing gnome-extra/nemo"
 need fastfetch app-misc/fastfetch
 need firefox www-client/firefox
 need wpctl media-video/wireplumber
@@ -122,11 +136,11 @@ need ffmpegthumbnailer media-video/ffmpegthumbnailer
 need syncthing net-p2p/syncthing
 [ -x /usr/libexec/xdg-desktop-portal-hyprland ] || missing="$missing gui-libs/xdg-desktop-portal-hyprland"
 [ -x /usr/libexec/xdg-desktop-portal-gtk ] || missing="$missing sys-apps/xdg-desktop-portal-gtk"
-[ -x /usr/libexec/hyprpolkitagent ] || missing="$missing gui-apps/hyprpolkitagent"
+[ -x /usr/libexec/hyprpolkitagent ] || missing="$missing sys-auth/hyprpolkitagent"
 python3 -c "import PIL" 2>/dev/null || missing="$missing dev-python/pillow"
 if [ -n "$missing" ]; then
 	note "Not installed:$missing"
-	note "Install with: doas emerge --ask$missing"
+	note "Install with: doas emerge --ask$missing   (on Bunny Linux: doas bunny add$missing)"
 	note "(fastfetch image logos need USE=imagemagick)"
 else
 	note "Everything's installed"
@@ -135,6 +149,6 @@ fi
 echo
 say "Done. Next:"
 note "Put fastfetch pictures in ~/.config/fastfetch/logos/"
-note "Check config/monitors.lua matches this machine's screens"
+note "Screens: put this machine's layout in ~/.config/hypr/local/monitors.lua (examples in config/examples/)"
 [ "$island" = 1 ] && note "Login screen (optional): doas ~/quickshell-dotfiles/greeter/install.sh --enable"
 note "Log out and back in (or reboot) to start everything"

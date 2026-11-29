@@ -1,33 +1,8 @@
--- Monitors. Written by Quickshell (Settings > Display); edit freely, it is read back.
+-- Monitors. Each machine keeps its own layout in ~/.config/hypr/local/monitors.lua
+-- (not in this repo). Without one, every screen uses its best mode, side by side.
+-- Example layouts: config/examples/.
 
-hl.monitor({
-    output    = "DP-1",
-    mode      = "1920x1080@60.00",
-    position  = "3000x0",
-    scale     = 1,
-    transform = 0,
-})
-
-hl.monitor({
-    output    = "HDMI-A-1",
-    mode      = "1920x1080@100.00",
-    position  = "1920x0",
-    scale     = 1,
-    transform = 3,
-})
-
-hl.monitor({
-    output    = "HDMI-A-2",
-    mode      = "1920x1080@60.00",
-    position  = "4920x0",
-    scale     = 1.5,
-    transform = 0,
-})
-
-hl.monitor({
-    output    = "DP-2",
-    mode      = "1920x1080@180",
-    position  = "0x0",
-    scale     = 1,
-    transform = 0,
-})
+local own = (os.getenv("HOME") or "") .. "/.config/hypr/local/monitors.lua"
+if not pcall(dofile, own) then
+    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+end
