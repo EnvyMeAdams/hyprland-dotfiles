@@ -18,3 +18,8 @@ hl.env("XCURSOR_SIZE", "28")
 -- Icon theme used by Quickshell (app icons in the launcher, Alt+Tab, notifications).
 -- Change to any theme installed in /usr/share/icons. Missing icons fall back to a letter badge.
 hl.env("QS_ICON_THEME", "Papirus")
+
+-- Qt apps (and Qt AppImages, which bring their own Qt) ask the desktop portal
+-- for light or dark, like Firefox and GTK apps do. Without this they stay
+-- light. Set dark with: gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
