@@ -1,0 +1,17 @@
+#!/bin/sh
+# The ASUS button: quiet -> balanced -> performance -> quiet.
+# The processor's own power setting follows the mode.
+mode=/sys/firmware/acpi/platform_profile
+case "$(cat "$mode")" in
+    quiet)    next=balanced;    cpu=balance_performance ;;
+    balanced) next=performance; cpu=performance ;;
+    *)        next=quiet;       cpu=balance_power ;;
+esac
+if echo "$next" > "$mode"; then
+    for f in /sys/devices/system/cpu/cpu[0-9]*/cpufreq/energy_performance_preference; do
+        echo "$cpu" > "$f"
+    done
+    notify-send -r 9111 -t 1500 "Power mode" "$next"
+else
+    notify-send -r 9111 "Power mode" "Couldn't change it"
+fi
